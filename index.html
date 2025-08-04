@@ -1,19 +1,148 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
   <meta charset="UTF-8">
-  <title>Kush</title>
+  <title>Ce nuanță e Kush azi?</title>
+  <!-- Google font for a playful look -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Welcome to Kush</h1>
-  </header>
-  <main>
-    <p>This is a sample website built by AlycuBAWS using GitHub repository.</p>
-  </main>
-  <footer>
-    <p>&copy; 2025 Kush. All rights reserved.</p>
-  </footer>
+  <div class="container">
+    <h1>Ce nuanță e Kush azi?</h1>
+    <!-- Button to generate a random shade -->
+    <button id="generateBtn">Află nuanța!</button>
+    <!-- Result area hidden until a shade is generated -->
+    <div id="result" class="hidden">
+      <div id="colorBox"></div>
+      <h2 id="shadeName"></h2>
+      <p id="shadeJoke"></p>
+      <p id="shadeHex"></p>
+      <div class="slider-container">
+        <label for="tanSlider">Nivel de bronz:</label>
+        <input type="range" id="tanSlider" min="0" max="100" value="50">
+      </div>
+    </div>
+    <!-- Button for the Wheel of Fun -->
+    <button id="wheelBtn">Roata Rușinii</button>
+    <div id="wheelResult" class="wheel"></div>
+    <!-- Fake monetization section -->
+    <section id="fakePremium">
+      <h3>Upgrade-uri glumețe</h3>
+      <ul>
+        <li>Activează Dark Mode Pro – reflexii anulate în oglinzi.</li>
+        <li>+30% caramelizare instant. Doar azi!</li>
+      </ul>
+      <button class="fakePay">Cumpără</button>
+      <button class="fakePay">Plătește cu SHAORMA</button>
+    </section>
+    <!-- Encyclopedia of all shades -->
+    <section id="encyclopedia">
+      <h3>Enciclopedia Nuanțelor</h3>
+      <div id="shadesList"></div>
+    </section>
+  </div>
+  <!-- Script implementing the site logic -->
+  <script>
+    // Predefined list of fun shades with names, hex codes and light-hearted jokes
+    const shades = [
+      { name: "Espresso Urban", hex: "#4E3629", joke: "O nuanță robustă, perfectă pentru aventuri urbane." },
+      { name: "Caramel Safari", hex: "#6B4226", joke: "O nuanță dulce, pregătită pentru orice safari." },
+      { name: "Latte Liniștit", hex: "#A1866F", joke: "O nuanță calmă, ideală pentru dimineți relaxate." },
+      { name: "Ciocolată Veselă", hex: "#7B3F00", joke: "Îți aduce zâmbetul pe buze, la fel ca o tabletă de ciocolată." },
+      { name: "Frappe de Vară", hex: "#9C6B4F", joke: "Perfectă pentru zile însorite și vibe-uri de vacanță." }
+    ];
+    // Collection of playful tasks for the Wheel
+    const punishments = [
+      "Trimite un GIF dansând pe grupul de prieteni.",
+      "Noul tău nickname pentru azi e: Don Cappuccino.",
+      "Obligat să porți pălărie... chiar și în casă.",
+      "Spune o glumă despre vreme la 3 prieteni diferiți."
+    ];
+    // Convert hex to RGB
+    function hexToRgb(hex) {
+      const bigint = parseInt(hex.slice(1), 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return { r, g, b };
+    }
+    // Convert RGB back to hex
+    function rgbToHex(r, g, b) {
+      const toHex = n => {
+        const h = n.toString(16);
+        return h.length === 1 ? '0' + h : h;
+      };
+      return '#' + toHex(r) + toHex(g) + toHex(b);
+    }
+    // Adjust colour brightness based on slider percentage
+    function adjustBrightness(hex, percent) {
+      const { r, g, b } = hexToRgb(hex);
+      const factor = percent / 100;
+      const newR = Math.min(255, Math.max(0, Math.round(r * (1 - factor) + 255 * factor)));
+      const newG = Math.min(255, Math.max(0, Math.round(g * (1 - factor) + 255 * factor)));
+      const newB = Math.min(255, Math.max(0, Math.round(b * (1 - factor) + 255 * factor)));
+      return rgbToHex(newR, newG, newB);
+    }
+    // DOM elements
+    const generateBtn = document.getElementById('generateBtn');
+    const resultDiv = document.getElementById('result');
+    const colorBox = document.getElementById('colorBox');
+    const shadeName = document.getElementById('shadeName');
+    const shadeJoke = document.getElementById('shadeJoke');
+    const shadeHex = document.getElementById('shadeHex');
+    const tanSlider = document.getElementById('tanSlider');
+    const wheelBtn = document.getElementById('wheelBtn');
+    const wheelResult = document.getElementById('wheelResult');
+    let currentShade = null;
+    // Random shade generator
+    generateBtn.addEventListener('click', () => {
+      const random = shades[Math.floor(Math.random() * shades.length)];
+      currentShade = random;
+      updateShade(random.hex, tanSlider.value);
+      shadeName.textContent = random.name;
+      shadeJoke.textContent = random.joke;
+      resultDiv.classList.remove('hidden');
+    });
+    // Slider to adjust brightness
+    tanSlider.addEventListener('input', () => {
+      if (!currentShade) return;
+      updateShade(currentShade.hex, tanSlider.value);
+    });
+    function updateShade(baseHex, sliderValue) {
+      const newHex = adjustBrightness(baseHex, sliderValue);
+      colorBox.style.backgroundColor = newHex;
+      shadeHex.textContent = `Cod: ${newHex}`;
+    }
+    // Wheel of Fun event
+    wheelBtn.addEventListener('click', () => {
+      const punishment = punishments[Math.floor(Math.random() * punishments.length)];
+      wheelResult.textContent = punishment;
+    });
+    // Fake payment buttons
+    document.querySelectorAll('.fakePay').forEach(btn => {
+      btn.addEventListener('click', () => {
+        alert('Plata refuzată. Este doar o glumă!');
+      });
+    });
+    // Populate encyclopedia list
+    function populateShades() {
+      const container = document.getElementById('shadesList');
+      shades.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'shadeItem';
+        item.innerHTML = `
+          <div class="colorBoxSmall" style="background-color:${s.hex};"></div>
+          <div>
+            <strong>${s.name}</strong><br>
+            <em>${s.hex}</em><br>
+            <span>${s.joke}</span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+    populateShades();
+  </script>
 </body>
 </html>
