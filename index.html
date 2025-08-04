@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="ro">
 <head>
   <meta charset="UTF-8">
@@ -99,7 +98,11 @@
     }
     #wheelResult {
       margin-top: 1rem;
-      font-style: italic;
+  font-style: italic;
+  font-weight: bold;
+  font-size: 1.1rem;
+  text-align: center;
+  color: #444;
     }
     /* Premium section styling */
     #fakePremium {
@@ -239,7 +242,9 @@
       setTimeout(() => {
         wheel.classList.remove('spin');
         const task = tasks[Math.floor(Math.random() * tasks.length)];
-        wheelResult.textContent = task;
+    // Set the selected task text and smoothly scroll it into view so the user sees the result
+    wheelResult.textContent = task;
+    wheelResult.scrollIntoView({ behavior: 'smooth' });
       }, 3000);
     });
     // Fake payment buttons functionality
