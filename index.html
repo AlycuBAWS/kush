@@ -5,15 +5,134 @@
   <title>Ce nuanță e Kush azi?</title>
   <!-- Google font for a playful look -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <!-- Embedded custom styles for a modern look and feel -->
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f9e8d9, #f1d3b3);
+      display: flex;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .container {
+      background: #ffffffcc;
+      backdrop-filter: blur(4px);
+      border-radius: 16px;
+      max-width: 700px;
+      width: 100%;
+      padding: 2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      margin-bottom: 1rem;
+      text-align: center;
+      color: #333;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button.primary {
+      background: #27ae60;
+      color: #fff;
+    }
+    button.primary:hover {
+      background: #219150;
+    }
+    button.secondary {
+      background: #2980b9;
+      color: #fff;
+    }
+    button.secondary:hover {
+      background: #2471a3;
+    }
+    #result {
+      display: none;
+      margin-top: 1rem;
+      text-align: center;
+    }
+    #colorBox {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto;
+      border-radius: 8px;
+      border: 2px solid #ccc;
+    }
+    .slider-container {
+      margin-top: 1rem;
+    }
+    /* Wheel container and animation */
+    #wheelContainer {
+      margin-top: 2rem;
+      text-align: center;
+    }
+    #wheel {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      border: 10px solid #ddd;
+      margin: 0 auto;
+      background: conic-gradient(#f5a623 0% 25%, #fbc531 25% 50%, #f5a623 50% 75%, #fbc531 75% 100%);
+      position: relative;
+      transition: transform 3s cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    #wheel::after {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 20px solid #e74c3c;
+    }
+    #wheel.spin {
+      transform: rotate(720deg);
+    }
+    #wheelResult {
+      margin-top: 1rem;
+      font-style: italic;
+    }
+    /* Premium section styling */
+    #fakePremium {
+      margin-top: 2rem;
+      border-top: 1px solid #eee;
+      padding-top: 1rem;
+    }
+    #fakePremium h3 {
+      margin-bottom: 0.5rem;
+    }
+    /* Encyclopedia styling */
+    #encyclopedia {
+      margin-top: 2rem;
+    }
+    .shadeItem {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+    .colorBoxSmall {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      margin-right: 0.5rem;
+      flex-shrink: 0;
+    }
+  </style>
 </head>
 <body>
   <div class="container">
     <h1>Ce nuanță e Kush azi?</h1>
-    <!-- Button to generate a random shade -->
-    <button id="generateBtn">Află nuanța!</button>
-    <!-- Result area hidden until a shade is generated -->
-    <div id="result" class="hidden">
+    <button class="primary" id="generateBtn">Află nuanța!</button>
+    <div id="result">
       <div id="colorBox"></div>
       <h2 id="shadeName"></h2>
       <p id="shadeJoke"></p>
@@ -23,18 +142,23 @@
         <input type="range" id="tanSlider" min="0" max="100" value="50">
       </div>
     </div>
-    <!-- Button for the Wheel of Fun -->
-    <button id="wheelBtn">Roata Rușinii</button>
-    <div id="wheelResult" class="wheel"></div>
+    <!-- Wheel of fun section with animation -->
+    <div id="wheelContainer">
+      <h3>Roata Distracției</h3>
+      <div id="wheel"></div>
+      <button class="secondary" id="spinBtn">Învarte roata!</button>
+      <div id="wheelResult"></div>
+    </div>
     <!-- Fake monetization section -->
     <section id="fakePremium">
       <h3>Upgrade-uri glumețe</h3>
       <ul>
         <li>Activează Dark Mode Pro – reflexii anulate în oglinzi.</li>
-        <li>+30% caramelizare instant. Doar azi!</li>
+        <li>+30% caramelizare instant.</li>
+        <li>Alege nuanța preferată zilnic.</li>
       </ul>
-      <button class="fakePay">Cumpără</button>
-      <button class="fakePay">Plătește cu SHAORMA</button>
+      <button class="secondary fakePay">Cumpără</button>
+      <button class="secondary fakePay">Plătește cu SHAORMA</button>
     </section>
     <!-- Encyclopedia of all shades -->
     <section id="encyclopedia">
@@ -42,57 +166,50 @@
       <div id="shadesList"></div>
     </section>
   </div>
-  <!-- Script implementing the site logic -->
+  <!-- Script implementing the site logic and interactions -->
   <script>
     // Predefined list of fun shades with names, hex codes and light-hearted jokes
     const shades = [
-      { name: "Espresso Urban", hex: "#4E3629", joke: "O nuanță robustă, perfectă pentru aventuri urbane." },
-      { name: "Caramel Safari", hex: "#6B4226", joke: "O nuanță dulce, pregătită pentru orice safari." },
-      { name: "Latte Liniștit", hex: "#A1866F", joke: "O nuanță calmă, ideală pentru dimineți relaxate." },
-      { name: "Ciocolată Veselă", hex: "#7B3F00", joke: "Îți aduce zâmbetul pe buze, la fel ca o tabletă de ciocolată." },
-      { name: "Frappe de Vară", hex: "#9C6B4F", joke: "Perfectă pentru zile însorite și vibe-uri de vacanță." }
+      { name: 'Espresso Urban', hex: '#4e3629', joke: 'O nuanță robustă, perfectă pentru aventuri urbane.' },
+      { name: 'Caramel Safari', hex: '#6b4226', joke: 'O nuanță dulce, pregătită pentru orice safari.' },
+      { name: 'Latte Liniștit', hex: '#a1866f', joke: 'Ideală pentru dimineți relaxate.' },
+      { name: 'Ciocolată Veselă', hex: '#7b3f00', joke: 'Îți aduce zâmbetul pe buze ca o tabletă de ciocolată.' }
     ];
-    // Collection of playful tasks for the Wheel
-    const punishments = [
-      "Trimite un GIF dansând pe grupul de prieteni.",
-      "Noul tău nickname pentru azi e: Don Cappuccino.",
-      "Obligat să porți pălărie... chiar și în casă.",
-      "Spune o glumă despre vreme la 3 prieteni diferiți."
+    // Collection of playful tasks for the spinning wheel
+    const tasks = [
+      'Trimite un GIF dansând pe grupul de prieteni.',
+      'Noul tău nickname pentru azi este: Don Cappuccino.',
+      'Obligat să porți pălărie... chiar și în casă.',
+      'Spune o glumă despre vreme la 3 prieteni diferiți.'
     ];
     // Convert hex to RGB
     function hexToRgb(hex) {
       const bigint = parseInt(hex.slice(1), 16);
-      const r = (bigint >> 16) & 255;
-      const g = (bigint >> 8) & 255;
-      const b = bigint & 255;
-      return { r, g, b };
+      return { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };
     }
     // Convert RGB back to hex
     function rgbToHex(r, g, b) {
-      const toHex = n => {
-        const h = n.toString(16);
-        return h.length === 1 ? '0' + h : h;
-      };
-      return '#' + toHex(r) + toHex(g) + toHex(b);
+      return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
     }
     // Adjust colour brightness based on slider percentage
     function adjustBrightness(hex, percent) {
       const { r, g, b } = hexToRgb(hex);
       const factor = percent / 100;
-      const newR = Math.min(255, Math.max(0, Math.round(r * (1 - factor) + 255 * factor)));
-      const newG = Math.min(255, Math.max(0, Math.round(g * (1 - factor) + 255 * factor)));
-      const newB = Math.min(255, Math.max(0, Math.round(b * (1 - factor) + 255 * factor)));
+      const newR = Math.min(255, Math.round(r * (1 - factor) + 255 * factor));
+      const newG = Math.min(255, Math.round(g * (1 - factor) + 255 * factor));
+      const newB = Math.min(255, Math.round(b * (1 - factor) + 255 * factor));
       return rgbToHex(newR, newG, newB);
     }
     // DOM elements
     const generateBtn = document.getElementById('generateBtn');
     const resultDiv = document.getElementById('result');
     const colorBox = document.getElementById('colorBox');
-    const shadeName = document.getElementById('shadeName');
-    const shadeJoke = document.getElementById('shadeJoke');
-    const shadeHex = document.getElementById('shadeHex');
+    const shadeNameEl = document.getElementById('shadeName');
+    const shadeJokeEl = document.getElementById('shadeJoke');
+    const shadeHexEl = document.getElementById('shadeHex');
     const tanSlider = document.getElementById('tanSlider');
-    const wheelBtn = document.getElementById('wheelBtn');
+    const spinBtn = document.getElementById('spinBtn');
+    const wheel = document.getElementById('wheel');
     const wheelResult = document.getElementById('wheelResult');
     let currentShade = null;
     // Random shade generator
@@ -100,9 +217,9 @@
       const random = shades[Math.floor(Math.random() * shades.length)];
       currentShade = random;
       updateShade(random.hex, tanSlider.value);
-      shadeName.textContent = random.name;
-      shadeJoke.textContent = random.joke;
-      resultDiv.classList.remove('hidden');
+      shadeNameEl.textContent = random.name;
+      shadeJokeEl.textContent = random.joke;
+      resultDiv.style.display = 'block';
     });
     // Slider to adjust brightness
     tanSlider.addEventListener('input', () => {
@@ -112,14 +229,19 @@
     function updateShade(baseHex, sliderValue) {
       const newHex = adjustBrightness(baseHex, sliderValue);
       colorBox.style.backgroundColor = newHex;
-      shadeHex.textContent = `Cod: ${newHex}`;
+      shadeHexEl.textContent = 'Cod: ' + newHex;
     }
-    // Wheel of Fun event
-    wheelBtn.addEventListener('click', () => {
-      const punishment = punishments[Math.floor(Math.random() * punishments.length)];
-      wheelResult.textContent = punishment;
+    // Spinning wheel animation and random task selection
+    spinBtn.addEventListener('click', () => {
+      wheel.classList.add('spin');
+      // After rotation completes (3s), remove class and show random task
+      setTimeout(() => {
+        wheel.classList.remove('spin');
+        const task = tasks[Math.floor(Math.random() * tasks.length)];
+        wheelResult.textContent = task;
+      }, 3000);
     });
-    // Fake payment buttons
+    // Fake payment buttons functionality
     document.querySelectorAll('.fakePay').forEach(btn => {
       btn.addEventListener('click', () => {
         alert('Plata refuzată. Este doar o glumă!');
@@ -131,14 +253,7 @@
       shades.forEach(s => {
         const item = document.createElement('div');
         item.className = 'shadeItem';
-        item.innerHTML = `
-          <div class="colorBoxSmall" style="background-color:${s.hex};"></div>
-          <div>
-            <strong>${s.name}</strong><br>
-            <em>${s.hex}</em><br>
-            <span>${s.joke}</span>
-          </div>
-        `;
+        item.innerHTML = `<div class="colorBoxSmall" style="background-color:${s.hex};"></div><div><strong>${s.name}</strong><br><em>${s.hex}</em><br><span>${s.joke}</span></div>`;
         container.appendChild(item);
       });
     }
